@@ -5,7 +5,9 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Save, Link2, Globe, SlidersHorizontal, Sparkles, Search, Tag, PanelRight, LayoutGrid } from "lucide-react";
+import { Save, Link2, Globe, SlidersHorizontal, Sparkles, Search, Tag, PanelRight, LayoutGrid, Loader2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { getWPGlobal } from "@/config/pluginIdentity";
 import { SermonImporterConfig } from "./ImporterWidget";
 
 interface Props {
@@ -19,6 +21,44 @@ interface Props {
 const NUMBERS_1_5 = ["1", "2", "3", "4", "5"];
 
 const ArchivePageSettingsDialog = ({ open, onOpenChange, config, onChange, onSave }: Props) => {
+  const [scanning, setScanning] = useState(false);
+  const [scanMessage, setScanMessage] = useState("");
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const pendingScan = useRef(false);
+  useEffect(() => {
+    const handler = (event: MessageEvent) => {
+      if (event.source !== window && event.source !== window.parent) return;
+      if (event.data?.type !== "videosow_archive_theme_scan_result" || !pendingScan.current) return;
+      pendingScan.current = false;
+      clearTimeout(timer.current);
+      setScanning(false);
+      const map = event.data.data;
+      if (event.data.success && map?.archive_style_enabled) {
+        window.postMessage({ type: "videosow_theme_map_result", success: true, data: map }, "*");
+      }
+      setScanMessage(event.data.success && map?.archive_style_enabled
+        ? `Theme styling applied for ${map.theme_name || map.theme_slug}. Scanned ${map.scan_attempts?.length || 0} pages and ${map.css_assets_scanned || 0} stylesheets. Refresh your archive page to see the result.`
+        : "The scan could not reliably identify your theme’s article styles. Your existing styling has not been changed. Try again after your theme has published articles.");
+    };
+    window.addEventListener("message", handler);
+    return () => { window.removeEventListener("message", handler); clearTimeout(timer.current); };
+  }, []);
+  const scanTheme = () => {
+    if (!getWPGlobal()?.ajaxUrl) {
+      setScanMessage("Theme matching is available on your WordPress site. This preview cannot scan an installed theme.");
+      return;
+    }
+    pendingScan.current = true;
+    setScanning(true);
+    setScanMessage("");
+    window.postMessage({ type: "videosow_scan_archive_theme" }, "*");
+    if (window.parent !== window) window.parent.postMessage({ type: "videosow_scan_archive_theme" }, "*");
+    timer.current = setTimeout(() => {
+      pendingScan.current = false;
+      setScanning(false);
+      setScanMessage("The theme scan took too long. Refresh the archive to check whether it finished, or try again.");
+    }, 360000);
+  };
   const update = <K extends keyof SermonImporterConfig>(k: K, v: SermonImporterConfig[K]) =>
     onChange({ ...config, [k]: v });
 
@@ -105,6 +145,17 @@ const ArchivePageSettingsDialog = ({ open, onOpenChange, config, onChange, onSav
           <div className="rounded-lg bg-card border border-border p-4 space-y-3">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               <LayoutGrid className="w-3.5 h-3.5" /> Layout
+            </div>
+            <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 space-y-2">
+              <div className="text-sm font-medium text-foreground">Match your theme</div>
+              <p className="text-xs text-muted-foreground">
+                Scan your theme’s archive, blog, and stylesheets to match article typography, colors, corners, and spacing. Your chosen layout and site navigation stay unchanged. Styling is saved and applied immediately on your WordPress site.
+              </p>
+              <Button type="button" variant="outline" size="sm" onClick={scanTheme} disabled={scanning} className="gap-1.5">
+                {scanning ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+                {scanning ? "Scanning theme…" : "Scan theme & match styling"}
+              </Button>
+              {scanMessage && <p role="status" className="text-xs text-muted-foreground">{scanMessage}</p>}
             </div>
             <div>
               <Label className="text-xs text-muted-foreground mb-2 block">

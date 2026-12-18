@@ -4,7 +4,7 @@ Plugin URI: https://kindpixels.dev/plugins/video-sow/
 Tags: youtube, playlist, importer, articles, transcripts
 Requires at least: 5.8
 Tested up to: 6.9
-Stable tag: 1.2.37
+Stable tag: 1.2.38
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -73,6 +73,11 @@ In Pro, Video Sow fetches the transcript for each video (when available on YouTu
 Open the Documentation tab inside the plugin — it covers every setting, the diagnostic tools, and the Pro workflow.
 
 == Changelog ==
+
+= 1.2.38 =
+* Archive: restored the expanding search field and compact borderless sorter, with protection against theme overrides.
+* Archive Layout: added Scan theme & match styling to complement the active theme's typography, colors, corners, and spacing.
+* Theme matching: preserves existing styling when a scan is unreliable and keeps site navigation and the selected layout unchanged.
 
 = 1.2.37 =
 * Advanced Tasks: the available model list now refreshes automatically every 30 days through a server-side cache.

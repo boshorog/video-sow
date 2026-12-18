@@ -3,7 +3,7 @@
  * Plugin Name: Video Sow
  * Plugin URI: https://kindpixels.com/plugins/video-sow/
  * Description: Automatically convert YouTube playlist videos into WordPress articles, with optional transcript and AI processing.
- * Version: 1.2.37
+ * Version: 1.2.38
  * Author: KIND PIXELS
  * Author URI: https://kindpixels.com
  * License: GPL v2 or later
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 if ( defined( 'VIDEOSOW_PLUGIN_LOADED' ) ) { return; }
 define( 'VIDEOSOW_PLUGIN_LOADED', true );
-define( 'VIDEOSOW_VERSION', '1.2.37' );
+define( 'VIDEOSOW_VERSION', '1.2.38' );
 
 /**
  * Activation: flag a one-time redirect so the user lands on the Video Sow dashboard
@@ -343,6 +343,7 @@ class VideoSow_Plugin {
                 videosow_list_archive:                 ['videosow_list_archive',                 'videosow_archive_list'],
                 videosow_dashboard_stats:              ['videosow_dashboard_stats',              'videosow_dashboard_stats_result'],
                 videosow_scan_theme:                   ['videosow_scan_theme',                   'videosow_theme_scan_result'],
+                videosow_scan_archive_theme:           ['videosow_scan_archive_theme',           'videosow_archive_theme_scan_result'],
                 videosow_get_theme_map:                ['videosow_get_theme_map',                'videosow_theme_map_result'],
                 videosow_detect_seo:                   ['videosow_detect_seo',                   'videosow_seo_detected'],
                 videosow_regenerate_descriptions:      ['videosow_regenerate_descriptions',      'videosow_seo_regenerate_result'],
@@ -1190,14 +1191,18 @@ function videosow_sermon_archive_toolbar() {
     echo '<style id="videosow-toolbar-css">'
         . '.post-type-archive-videosow_video .videosow-toolbar{font-family:inherit !important;margin:0 0 1.5rem !important;padding:0 !important;--kp-tag-lines-desktop:' . $lines_desktop . ';--kp-tag-lines-mobile:' . $lines_mobile . ';overflow:visible !important;}'
         . '.videosow-toolbar *{box-sizing:border-box;}'
-        . '.videosow-toolbar .kp-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;background:#ffffff;padding:.85rem 1rem;border:1px solid rgba(0,0,0,.08);border-radius:14px;}'
+        . '#videosow-toolbar .kp-bar{display:flex !important;flex-wrap:nowrap !important;align-items:center !important;justify-content:space-between !important;gap:20px !important;background:var(--vs-surface,#fff) !important;padding:16px 20px !important;border:1px solid var(--vs-border,rgba(0,0,0,.08)) !important;border-radius:18px !important;width:100% !important;}'
         . '.post-type-archive-videosow_video .videosow-toolbar{overflow:visible;}'
-        . '.videosow-toolbar .kp-search{flex:1 1 280px;min-width:0;}'
-        . '.videosow-toolbar .kp-search input{width:100% !important;padding:.55rem .85rem !important;font-size:.95rem !important;background:rgba(0,0,0,.04) !important;border:0 !important;border-radius:10px !important;color:#111 !important;outline:none !important;font-family:inherit !important;box-shadow:none !important;box-sizing:border-box !important;height:auto !important;line-height:1.4 !important;}'
+        . '#videosow-toolbar .kp-search{display:block !important;flex:1 1 0% !important;min-width:0 !important;width:auto !important;max-width:none !important;margin:0 !important;float:none !important;}'
+        . '#videosow-toolbar .kp-search input{display:block !important;width:100% !important;max-width:none !important;min-width:0 !important;margin:0 !important;padding:0 18px !important;font-size:1rem !important;background:var(--vs-search,rgba(0,0,0,.04)) !important;border:0 !important;border-radius:12px !important;color:var(--vs-text,#111) !important;font-family:inherit !important;box-shadow:none !important;box-sizing:border-box !important;height:48px !important;line-height:1.4 !important;float:none !important;}'
         . '.videosow-toolbar .kp-search input::placeholder{color:rgba(0,0,0,.45);}'
-        . '.videosow-toolbar .kp-sort{display:flex !important;align-items:center;gap:.5rem;flex-shrink:0;flex-wrap:nowrap;white-space:nowrap;}'
-        . '.videosow-toolbar .kp-sort label{font-size:.85rem;color:rgba(0,0,0,.55);font-weight:500;font-family:inherit !important;white-space:nowrap !important;flex-shrink:0;}'
-        . '.videosow-toolbar .kp-sort select{background:transparent !important;border:0 !important;box-shadow:none !important;font-size:.9rem !important;font-weight:600 !important;color:#111 !important;cursor:pointer;outline:none !important;font-family:inherit !important;padding:.25rem .25rem .25rem 0 !important;white-space:nowrap;height:auto !important;}'
+        . '#videosow-toolbar .kp-sort{display:flex !important;align-items:center !important;gap:12px !important;flex:0 0 auto !important;flex-wrap:nowrap !important;white-space:nowrap !important;width:auto !important;margin:0 !important;}'
+        . '#videosow-toolbar .kp-sort label{font-size:.9rem !important;color:var(--vs-muted,rgba(0,0,0,.55)) !important;font-weight:400 !important;font-family:inherit !important;white-space:nowrap !important;flex-shrink:0 !important;margin:0 !important;}'
+        . '#videosow-toolbar .kp-sort-choice{position:relative;display:block;color:var(--vs-text,#111);}'
+        . '#videosow-toolbar .kp-sort-choice::after{content:"";position:absolute;right:4px;top:19px;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);pointer-events:none;}'
+        . '#videosow-toolbar .kp-sort select{appearance:none !important;-webkit-appearance:none !important;display:block !important;background:transparent !important;background-image:none !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;font-size:1rem !important;font-weight:600 !important;color:var(--vs-text,#111) !important;cursor:pointer;font-family:inherit !important;padding:0 28px 0 0 !important;margin:0 !important;width:auto !important;min-width:0 !important;max-width:none !important;white-space:nowrap !important;height:48px !important;line-height:48px !important;}'
+        . '#videosow-toolbar input:focus-visible,#videosow-toolbar select:focus-visible{outline:2px solid var(--vs-text,#111) !important;outline-offset:3px !important;}'
+        . '@media(max-width:600px){#videosow-toolbar .kp-bar{flex-wrap:wrap !important;gap:10px !important;padding:12px !important;}#videosow-toolbar .kp-search{flex-basis:100% !important;}#videosow-toolbar .kp-sort{margin-left:auto !important;}}'
         . '.videosow-toolbar .kp-tags{display:flex;flex-wrap:wrap;align-content:flex-start;gap:.45rem;margin-top:.85rem;line-height:1;max-height:calc((1.625rem * var(--kp-tag-lines-desktop)) + (.45rem * (var(--kp-tag-lines-desktop) - 1)));overflow:hidden;}'
         . '@media (max-width:768px){.videosow-toolbar .kp-tags{max-height:calc((1.625rem * var(--kp-tag-lines-mobile)) + (.45rem * (var(--kp-tag-lines-mobile) - 1)));}}'
         . '.videosow-toolbar .kp-tag{display:inline-flex;align-items:center;height:1.625rem;padding:0 .8rem;background:#ffffff;border:1px solid rgba(0,0,0,.08);border-radius:9999px;font-size:.78rem;font-weight:500;color:rgba(0,0,0,.65);cursor:pointer;transition:all .15s ease;font-family:inherit !important;line-height:1;white-space:nowrap;}'
@@ -1335,14 +1340,14 @@ function videosow_sermon_archive_toolbar() {
     );
     $sort_html = '';
     if ( $show_sort ) {
-        $sort_html = '<div class="kp-sort"><label for="videosow-sort">Sort:</label><select id="videosow-sort">';
+        $sort_html = '<div class="kp-sort"><label for="videosow-sort">Sort:</label><span class="kp-sort-choice"><select id="videosow-sort">';
         foreach ( $opts as $val => $label ) {
             $sel = $val === $default_sort ? ' selected' : '';
             $sort_html .= '<option value="' . esc_attr( $val ) . '"' . $sel . '>' . esc_html( $label ) . '</option>';
         }
-        $sort_html .= '</select></div>';
+        $sort_html .= '</select></span></div>';
     }
-    $search_html = $show_search ? '<div class="kp-search"><input type="search" id="videosow-search" placeholder="Search articles..." autocomplete="off" /></div>' : '';
+    $search_html = $show_search ? '<div class="kp-search"><input type="search" id="videosow-search" aria-label="Search articles" placeholder="Search articles..." autocomplete="off" /></div>' : '';
     $tags_html   = $show_tags ? '<div class="kp-tags" id="videosow-tags"></div>' : '';
     $bar_html    = ( $search_html || $sort_html ) ? '<div class="kp-bar">' . $search_html . $sort_html . '</div>' : '';
     $excerpt_words = max( 5, min( 200, intval( isset( $cfg['archiveExcerptWords'] ) ? $cfg['archiveExcerptWords'] : 40 ) ) );
@@ -2013,6 +2018,56 @@ function videosow_sermon_archive_toolbar_js() {
     document.head.appendChild(s);
   }
 
+  // Read the theme's native cards before replacing them. Only write approved
+  // presentation properties to our archive, never replay arbitrary theme CSS.
+  function applyMatchedThemeStyle(sample){
+    if (!sample || !THEME_MAP || !THEME_MAP.archive_style_enabled) return;
+    var style = document.createElement('style');
+    style.id = 'videosow-matched-theme-style';
+    document.head.appendChild(style);
+    function copy(selector, node, properties){
+      if (!node) return;
+      var computed = window.getComputedStyle(node);
+      var index = style.sheet.insertRule(selector + '{}', style.sheet.cssRules.length);
+      var rule = style.sheet.cssRules[index].style;
+      properties.forEach(function(property){
+        var value = computed.getPropertyValue(property);
+        if (value) rule.setProperty(property, value, 'important');
+      });
+    }
+    var root = 'body.post-type-archive-videosow_video #videosow-grid';
+    var title = sample.querySelector('.entry-title,.post-title,h2,h3');
+    var excerpt = sample.querySelector('.entry-summary,.excerpt,.description,p');
+    var link = sample.querySelector('a.more-link,a[class*="button"],a[class*="more"]') || (title && title.querySelector('a'));
+    var typography = ['font-family','font-size','font-weight','line-height','letter-spacing','color'];
+    copy(root + ' .videosow-card', sample, ['font-family','color','background-color','border-radius','box-shadow']);
+    copy(root + ' .videosow-card .videosow-part-title', title, typography.concat(['text-transform']));
+    copy(root + ' .videosow-card .videosow-part-title a', title && title.querySelector('a'), ['color']);
+    copy(root + ' .videosow-card .videosow-part-excerpt', excerpt, typography);
+    copy(root + ' .videosow-card .videosow-part-excerpt p', excerpt, typography);
+    copy(root + ' .videosow-read-more', link, ['font-family','font-weight','color']);
+    copy(root + ' .videosow-card img', sample.querySelector('img'), ['border-radius']);
+    var parentStyle = sample.parentElement && window.getComputedStyle(sample.parentElement);
+    if (window.innerWidth > 768 && parentStyle && parseFloat(parentStyle.gap) > 0) copy(root, sample.parentElement, ['gap']);
+    var toolbar = document.getElementById('videosow-toolbar');
+    if (toolbar) {
+      var text = window.getComputedStyle(excerpt || sample);
+      toolbar.style.fontFamily = text.fontFamily;
+      toolbar.style.setProperty('--vs-text', text.color);
+      toolbar.style.setProperty('--vs-muted', 'color-mix(in srgb, ' + text.color + ' 60%, transparent)');
+      toolbar.style.setProperty('--vs-border', 'color-mix(in srgb, ' + text.color + ' 12%, transparent)');
+      toolbar.style.setProperty('--vs-search', 'color-mix(in srgb, ' + text.color + ' 5%, transparent)');
+      var surface = sample;
+      while (surface) {
+        var bg = window.getComputedStyle(surface).backgroundColor;
+        if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') {
+          toolbar.style.setProperty('--vs-surface', bg); break;
+        }
+        surface = surface.parentElement;
+      }
+    }
+  }
+
   function init(){
     var toolbar = document.getElementById('videosow-toolbar');
     var requestedLayout = (toolbar && toolbar.getAttribute('data-vs-layout')) || CONFIG_LAYOUT || 'theme';
@@ -2051,6 +2106,7 @@ function videosow_sermon_archive_toolbar_js() {
       else { return false; }
       return true;
     });
+    applyMatchedThemeStyle(rawArticles[0]);
 
     // ── THEME DEFAULT MODE ──────────────────────────────────────────
     // Don't replace the theme's rendered articles with a synthetic grid.
@@ -4903,6 +4959,10 @@ function videosow_get_theme_map( $stylesheet = '' ) {
 }
 
 function videosow_save_theme_map( array $map, $stylesheet = '' ) {
+    $previous = videosow_get_theme_map( $stylesheet );
+    if ( ! isset( $map['archive_style_enabled'] ) && ! empty( $previous['archive_style_enabled'] ) ) {
+        $map['archive_style_enabled'] = true;
+    }
     update_option( videosow_theme_map_option_key( $stylesheet ), $map, false );
 }
 
@@ -5372,6 +5432,28 @@ function videosow_ajax_scan_theme() {
     wp_send_json_success( $map );
 }
 add_action( 'wp_ajax_videosow_scan_theme', 'videosow_ajax_scan_theme' );
+
+/** Enable matching only after a reliable scan; never replace a good map on failure. */
+function videosow_enable_archive_theme_style( array $map, array $previous ) {
+    if ( empty( $map['loop_container'] ) || empty( $map['article_selector'] ) || ! in_array( $map['confidence'] ?? 'low', array( 'medium', 'high' ), true ) ) {
+        videosow_save_theme_map( $previous );
+        return false;
+    }
+    $map['archive_style_enabled'] = true;
+    videosow_save_theme_map( $map );
+    return $map;
+}
+
+function videosow_ajax_scan_archive_theme() {
+    if ( ! current_user_can( 'manage_options' ) ) wp_send_json_error( 'forbidden' );
+    check_ajax_referer( 'videosow_nonce', 'nonce' );
+    $previous = videosow_get_theme_map();
+    $map = videosow_scan_active_theme();
+    $matched = is_array( $map ) ? videosow_enable_archive_theme_style( $map, $previous ) : false;
+    if ( ! $matched ) wp_send_json_error( 'theme_styles_not_detected' );
+    wp_send_json_success( $matched );
+}
+add_action( 'wp_ajax_videosow_scan_archive_theme', 'videosow_ajax_scan_archive_theme' );
 
 function videosow_ajax_get_theme_map() {
     if ( ! current_user_can( 'manage_options' ) ) wp_send_json_error( 'forbidden' );

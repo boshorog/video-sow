@@ -10,3 +10,6 @@
 - [x] Use the plugin-red toggle treatment and add contextual Advanced Task guidance.
 - [x] Refresh the Advanced Tasks model catalog monthly and keep all four processing modes mapped to available models.
 - [x] Clarify advanced model selection, trim the Tasks notice, and enhance the tips card.
+- [x] Restore the reference archive search and sorter appearance despite theme overrides.
+- [x] Add comprehensive scan-and-match styling under Archive Layout.
+- [x] Verify archive controls and theme-matching success and failure states with isolated WordPress output and mock bridge responses; live-theme confirmation requires installing the updated plugin on the user's WordPress site.
